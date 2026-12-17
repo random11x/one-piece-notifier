@@ -56,8 +56,6 @@ Never commit your webhook URL to the repository or share it publicly. If it is e
 
 A dedicated opt-in role such as **One Piece Alerts** lets members receive notifications without pinging the entire server.
 
-Never commit your webhook URL to the repository or share it publicly. If it is exposed, regenerate or replace the webhook and update the GitHub secret.
-
 ## How it works
 
 1. GitHub Actions fetches the TCB Scans chapter listing using `check.py`.
