@@ -6,7 +6,7 @@ A lightweight, spoiler-free Discord notifier for new One Piece manga chapters pu
 
 - Checks for new chapters every five minutes (subject to GitHub scheduling delays).
 - Sends Discord notifications with chapter numbers and direct reading links, without chapter titles.
-- Supports `@everyone`, `@here`, individual user mentions, or no mention.
+- Supports `@everyone`, `@here`, individual user mentions, role mentions, or no mention.
 - Saves the last notified chapter and automatically commits changes to prevent repeat alerts during normal operation.
 - Uses only the Python standard library; no external dependencies.
 
@@ -35,13 +35,26 @@ The workflow requests `contents: write` permission to save chapter state. Reposi
 | --- | --- |
 | `@everyone` | Mentions everyone in the channel. |
 | `@here` | Mentions online members in the channel. |
-| Numeric Discord user ID | Mentions the specified user. |
+| `123456789012345678` | Mentions the specified user (replace with a real user ID). |
+| `role:123456789012345678` | Mentions the specified role (replace with a real role ID). |
 | Empty or missing | Sends without a mention. |
-| Other nonnumeric text | Sends without a mention. |
+| Unrecognized or malformed value | Sends without a mention. |
 
-Invalid numeric IDs may cause a Discord API error or fail to mention anyone. Individual Discord notification settings may suppress mentions.
+Invalid IDs that pass these checks may fail to mention anyone or cause an API error. Individual Discord notification settings may suppress mentions. The configured mention also applies to the initial setup confirmation.
 
 To obtain a user ID, enable **User Settings → Advanced → Developer Mode** in Discord, then right-click the user and select **Copy User ID**.
+
+Never commit your webhook URL to the repository or share it publicly. If it is exposed, regenerate or replace the webhook and update the GitHub secret.
+
+### Role mentions
+
+1. Enable **User Settings → Advanced → Developer Mode** in Discord.
+2. Open **Server Settings → Roles**, right-click the desired role, and select **Copy Role ID**.
+3. Ensure the role is mentionable or the webhook has the required permission to mention it.
+4. Set the GitHub secret `DISCORD_USER_ID` to `role:` followed immediately by the copied ID, for example `role:123456789012345678`.
+5. Save the secret.
+
+A dedicated opt-in role such as **One Piece Alerts** lets members receive notifications without pinging the entire server.
 
 Never commit your webhook URL to the repository or share it publicly. If it is exposed, regenerate or replace the webhook and update the GitHub secret.
 
@@ -60,7 +73,7 @@ Never commit your webhook URL to the repository or share it publicly. If it is e
 ## Testing
 
 - **Initial setup:** Run the workflow manually with no `last_chapter.txt` file. Expect a setup confirmation.
-- **Duplicate prevention:** Run it again without changing the state file. Expect no new message if no new chapter has appeared.
+- **Duplicate prevention:** Run a new manual workflow without changing the state file. Expect no new message if no new chapter has appeared.
 - **New chapter alert:** Edit `last_chapter.txt` to contain an older valid chapter number, commit the change, and run the workflow manually. This may send multiple alerts if several newer chapters exist.
 - **Reset:** Delete `last_chapter.txt`, commit the deletion, and run the workflow again to reinitialize tracking and send a setup confirmation.
 
