@@ -33,16 +33,21 @@ class Chapters(HTMLParser):
 				self.chapters[Decimal(match[1])] = urljoin(URL, self.href)
 			self.href = None
 
-
 def notify(message):
 	user = os.getenv('DISCORD_USER_ID', '').strip()
-	payload = {'content': (f'<@{user}> ' if user else '') + message,
-		'allowed_mentions': {'parse': [], 'users': [user] if user else []}}
-	request = Request(os.environ['DISCORD_WEBHOOK_URL'], data=json.dumps(payload).encode(),
-		headers={'Content-Type': 'application/json', 'User-Agent': 'OnePieceNotifier/1.0'}, method='POST')
-	with urlopen(request, timeout=30) as response:
-		print(f'Discord response: {response.status}')
-
+	if user in ('@everyone', '@here'):
+		prefix = f'{user} '
+		mentions = {'parse': ['everyone']}
+	elif user.isdigit():
+		prefix = f'<@{user}> '
+		mentions = {'parse': [], 'users': [user]}
+	else:
+		prefix = ''
+		mentions = {'parse': []}
+	payload = {
+		'content': prefix + message,
+		'allowed_mentions': mentions
+	}
 
 def main():
 	request = Request(URL, headers={'User-Agent': 'OnePieceNotifier/1.0'})
