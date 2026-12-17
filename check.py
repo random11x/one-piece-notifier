@@ -43,6 +43,10 @@ def notify(message):
 	if user in ('@everyone', '@here'):
 		prefix = f'{user} '
 		mentions = {'parse': ['everyone']}
+	elif re.fullmatch(r'role:[0-9]{17,20}', user):
+		role = user.split(':', 1)[1]
+		prefix = f'<@&{role}> '
+		mentions = {'parse': [], 'roles': [role]}
 	elif re.fullmatch(r'[0-9]{17,20}', user) and 0 < int(user) < 2**64:
 		prefix = f'<@{user}> '
 		mentions = {'parse': [], 'users': [user]}
